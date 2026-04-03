@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>PB MECHANIC | Complete Business Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', 'Roboto', sans-serif;
+        }
+
+        /* Dark Mode Variables */
+        :root {
+            --bg-gradient-start: #f5e6f0;
+            --bg-gradient-end: #f8d0e0;
+            --card-bg: white;
+            --text-color: #333;
+            --border-color: #f0d0e0;
+            --panel-bg: #fef5f8;
+            --header-bg: linear-gradient(135deg, #d43f8d 0%, #e86faf 100%);
+            --tab-btn-bg: white;
+            --tab-btn-color: #d43f8d;
+            --shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.15);
+        }
+
+        body.dark {
+            --bg-gradient-start: #1a1a2e;
+            --bg-gradient-end: #16213e;
+            --card-bg: #2d2d44;
+            --text-color: #e0e0e0;
+            --border-color: #3d3d5c;
+            --panel-bg: #25253d;
+            --tab-btn-bg: #2d2d44;
+            --tab-btn-color: #e86faf;
+            --shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            transition: all 0.3s ease;
+            color: var(--text-color);
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Dark Mode Toggle Button */
+        .dark-mode-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            border: none;
+            border-radius: 3rem;
+            padding: 0.7rem 1.2rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            transition: all 0.3s;
+            color: var(--text-color);
+        }
+
+        .dark-mode-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        /* Company Header */
+        .company-header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 2rem;
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .logo-icon {
+            font-size: 2.5rem;
+            background: white;
+            width: 55px;
+            height: 55px;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #d43f8d 0%, #e86faf 100%);
+        }
+        .company-name {
+            color: white;
+        }
+        .company-name h1 {
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+        }
+        .company-name p {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+        .tagline {
+            background: rgba(255,255,255,0.15);
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            color: #ffd700;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: var(--tab-btn-bg);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            color: var(--tab-btn-color);
+        }
+
+        .tab-btn i { color: var(--tab-btn-color); }
+        .tab-btn.active { background: linear-gradient(135deg, #d43f8d 0%, #e86faf 100%); color: white; transform: translateY(-2px); }
+        .tab-btn.active i { color: white; }
+        .tab-btn:hover:not(.active) { transform: translateY(-2px); background: #fff0f5; }
+        body.dark .tab-btn:hover:not(.active) { background: #3d3d5c; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .business-card, .finance-card, .admin-card, .report-card, .dashboard-card {
+            background: var(--card-bg);
+            border-radius: 2rem;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .header {
+            background: var(--header-bg);
+            padding: 1.5rem 2rem;
+            color: white;
+        }
+
+        .header h1 { font-size: 1.5rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+        .company-badge { background: rgba(255,255,255,0.25); padding: 0.2rem 0.8rem; border-radius: 2rem; font-size: 0.7rem; margin-top: 0.3rem; display: inline-block; }
+
+        /* Dashboard Stats Grid */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card-large {
+            background: var(--panel-bg);
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            border-left: 4px solid #d43f8d;
+        }
+        .stat-card-large h3 { font-size: 0.9rem; opacity: 0.8; margin-bottom: 0.5rem; }
+        .stat-card-large .value { font-size: 2rem; font-weight: bold; color: #d43f8d; }
+        .recent-orders-list, .receipt-modal-content {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .order-history-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .order-history-item:hover { transform: translateX(5px); background: var(--panel-bg); }
+        .receipt-box {
+            font-family: monospace;
+            background: white;
+            color: black;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            text-align: left;
+        }
+        .btn-sm { padding: 0.3rem 0.8rem; font-size: 0.8rem; }
+
+        .stats-grid { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
+        .stat-card { background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border-radius: 1rem; padding: 0.5rem 1rem; display: flex; align-items: center; gap: 0.8rem; }
+
+        .btn { border: none; padding: 0.5rem 1.2rem; border-radius: 2rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s; }
+        .btn-primary { background: linear-gradient(135deg, #d43f8d 0%, #e86faf 100%); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); }
+        .btn-success { background: #10b981; color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-secondary { background: #9ca3af; color: white; }
+        .btn-info { background: #3b82f6; color: white; }
+
+        .action-buttons { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+
+        .modal, .order-modal, .receipt-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center; }
+        .modal.active, .order-modal.active, .receipt-modal.active { display: flex; }
+        .modal-content, .order-modal-content, .receipt-modal-content { background: var(--card-bg); border-radius: 2rem; padding: 2rem; max-width: 500px; width: 90%; text-align: center; max-height: 80vh; overflow-y: auto; }
+        .order-details { background: var(--panel-bg); border-radius: 1rem; padding: 1rem; margin: 1rem 0; text-align: left; }
+
+        .product-row { background: var(--panel-bg); border-radius: 1rem; padding: 0.8rem; margin-bottom: 0.8rem; border-left: 4px solid #d43f8d; }
+        .product-fields { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+        .field { flex: 1; min-width: 120px; }
+        .field label { font-size: 0.65rem; text-transform: uppercase; font-weight: 600; color: #d43f8d; display: block; margin-bottom: 0.2rem; }
+        .field select, .field input { width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 0.8rem; background: var(--card-bg); color: var(--text-color); }
+
+        .totals-section { background: var(--panel-bg); border-radius: 1.2rem; padding: 1rem; margin-top: 1rem; display: none; }
+        .total-row { display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px dashed var(--border-color); }
+
+        .hidden-message { text-align: center; padding: 0.8rem; background: var(--panel-bg); border-radius: 0.8rem; margin-top: 1rem; color: #d43f8d; font-size: 0.85rem; }
+        .submit-order-btn { width: 100%; margin-top: 1rem; padding: 0.8rem; font-size: 1rem; background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+
+        .admin-section { background: var(--panel-bg); border-radius: 1.2rem; padding: 1.2rem; margin-bottom: 1.2rem; }
+        .admin-item { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem; margin-bottom: 0.4rem; background: var(--card-bg); border-radius: 0.8rem; flex-wrap: wrap; gap: 0.5rem; }
+
+        .employee-cards, .product-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .emp-card, .product-card { background: var(--panel-bg); border-radius: 1.2rem; padding: 1rem; border-left: 4px solid #d43f8d; }
+        
+        .expense-item {
+            background: var(--panel-bg);
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .panel {
+            background: var(--panel-bg);
+            border-radius: 1rem;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        .panel-header {
+            background: var(--header-bg);
+            color: white;
+            padding: 0.8rem 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .form-group {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.8rem;
+            background: var(--card-bg);
+            color: var(--text-color);
+        }
+        .entries-list {
+            max-height: 350px;
+            overflow-y: auto;
+            padding: 0.5rem;
+        }
+        .panels-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        @media (max-width: 768px) { 
+            .tabs { gap: 0.5rem; } 
+            .tab-btn { padding: 0.5rem 1rem; font-size: 0.75rem; }
+            .panels-container { grid-template-columns: 1fr; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <button class="dark-mode-toggle" id="darkModeToggle">
+        <i class="fas fa-moon"></i> <span>Dark Mode</span>
+    </button>
+
+    <div class="dashboard-container">
+        <!-- Company Header -->
+        <div class="company-header">
+            <div class="logo-area">
+                <div class="logo-icon"><i class="fas fa-wrench" style="font-size: 2rem; color: white;"></i></div>
+                <div class="company-name"><h1>🔧 PB MECHANIC 🔧</h1><p>Premium Auto Service & Business Solutions</p></div>
+            </div>
+            <div class="tagline"><i class="fas fa-star"></i> Trusted Since 2026 <i class="fas fa-star"></i></div>
+        </div>
+
+        <!-- Password Modal -->
+        <div id="passwordModal" class="modal"><div class="modal-content"><i class="fas fa-crown" style="font-size: 2.5rem; color: #d43f8d;"></i><h2>👑 Boss Mode Access</h2><input type="password" id="bossPassword" placeholder="Enter password" style="width:100%; padding:0.6rem; margin:1rem 0; border-radius:0.8rem;"><div id="passwordError" style="color:red; display:none;">❌ Incorrect password!</div><div style="display:flex; gap:0.5rem;"><button class="btn btn-secondary" onclick="closePasswordModal()">❌ Cancel</button><button class="btn btn-primary" onclick="verifyPassword()">🔓 Unlock</button></div></div></div>
+
+        <!-- Order Confirmation Modal -->
+        <div id="orderModal" class="order-modal"><div class="order-modal-content"><i class="fas fa-check-circle" style="font-size:3rem; color:#10b981;"></i><h2>✅ ORDER CONFIRMED!</h2><div class="order-details" id="orderDetails"></div><div class="grand-total-highlight" id="modalGrandTotal" style="background: linear-gradient(135deg, #d43f8d 0%, #e86faf 100%); color: white; padding: 0.8rem; border-radius: 1rem;">💰 TOTAL: $0.00 💰</div><button class="btn btn-primary" onclick="closeOrderModal()">✅ Done</button></div></div>
+
+        <!-- Receipt Modal -->
+        <div id="receiptModal" class="receipt-modal"><div class="receipt-modal-content"><i class="fas fa-receipt" style="font-size:2rem;"></i><h2>🧾 ORDER RECEIPT</h2><div id="receiptContent" class="receipt-box"></div><button class="btn btn-primary" onclick="closeReceiptModal()">Close</button><button class="btn btn-success" onclick="printReceipt()"><i class="fas fa-print"></i> Print</button></div></div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn" data-tab="dashboard"><i class="fas fa-home"></i>  DASHBOARD</button>
+            <button class="tab-btn active" data-tab="orders"><i class="fas fa-shopping-cart"></i>  Employee Orders</button>
+            <button class="tab-btn" data-tab="logisticsOrder"><i class="fas fa-truck-fast"></i>  LOGISTICS ORDER</button>
+            <button class="tab-btn" data-tab="expenses"><i class="fas fa-file-invoice-dollar"></i>  COMPANY EXPENSES</button>
+            <button class="tab-btn" data-tab="report"><i class="fas fa-chart-bar"></i>  Sales Report</button>
+            <button class="tab-btn" data-tab="productReport"><i class="fas fa-boxes"></i>  Product Report</button>
+            <button class="tab-btn" data-tab="finance"><i class="fas fa-chart-line"></i>  Finance</button>
+            <button class="tab-btn" data-tab="admin"><i class="fas fa-crown"></i> 👑 Boss Mode</button>
+        </div>
+
+        <!-- DASHBOARD TAB -->
+        <div id="dashboard-tab" class="tab-content">
+            <div class="dashboard-card">
+                <div class="header"><h1><i class="fas fa-home"></i> 🏠 DASHBOARD - Today's Summary</h1></div>
+                <div style="padding:1.5rem;">
+                    <div class="dashboard-stats" id="dashboardStats">
+                        <div class="stat-card-large"><h3>💰 Today's Sales</h3><div class="value" id="todaySales">$0</div></div>
+                        <div class="stat-card-large"><h3>📦 Today's Orders</h3><div class="value" id="todayOrders">0</div></div>
+                        <div class="stat-card-large"><h3>🏆 Top Employee Today</h3><div class="value" id="topEmployee">-</div></div>
+                        <div class="stat-card-large"><h3>💸 Today's Expenses</h3><div class="value" id="todayExpenses">$0</div></div>
+                    </div>
+                    <h3 style="margin-top:1rem;">📋 Recent Orders (Last 10)</h3>
+                    <div id="recentOrdersList" class="recent-orders-list"></div>
+                    <h3 style="margin-top:1rem;">⭐ Top 3 Best Selling Products</h3>
+                    <div id="topProductsList" class="employee-cards"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee Orders Tab -->
+        <div id="orders-tab" class="tab-content active">
+            <div class="business-card"><div class="header"><h1><i class="fas fa-shopping-cart"></i> 🛒 Employee Orders</h1><div class="company-badge">🔧 Each product has its own service charge %</div></div>
+            <div style="padding:1.5rem;"><select id="employeeSelect" style="width:100%; padding:0.7rem; border-radius:0.8rem; margin-bottom:1rem;"><option disabled selected>👤 – Choose employee –</option></select>
+            <div id="productsContainer"></div><div class="action-buttons"><button class="btn btn-primary" id="addProductBtn"><i class="fas fa-plus"></i> ➕ Add Product</button><button class="btn btn-warning" id="exportOrderBtn"><i class="fas fa-download"></i> 📥 Export Order CSV</button></div>
+            <div id="totalsSection" class="totals-section"></div>
+            <div id="hiddenMessage" class="hidden-message">🔒 Click "SUBMIT ORDER" to see total and finalize 🔒</div>
+            <button class="btn btn-success submit-order-btn" id="submitOrderBtn"><i class="fas fa-check-circle"></i> ✅ SUBMIT ORDER - FINALIZE</button></div></div>
+        </div>
+
+        <!-- LOGISTICS ORDER Tab -->
+        <div id="logisticsOrder-tab" class="tab-content"><div class="business-card"><div class="header"><h1><i class="fas fa-truck-fast"></i> 🚚 LOGISTICS ORDER</h1></div><div style="padding:1.5rem;"><select id="logisticsCompanyOrderSelect" style="width:100%; padding:0.7rem; border-radius:0.8rem; margin-bottom:1rem;"><option disabled selected>🏢 – Select Logistics Company –</option></select><div id="logisticsProductsContainer"></div><div class="action-buttons"><button class="btn btn-primary" id="addLogisticsProductBtn"><i class="fas fa-plus"></i> ➕ Add Product</button><button class="btn btn-warning" id="exportLogisticsOrderBtn"><i class="fas fa-download"></i> 📥 Export CSV</button></div><div id="logisticsTotalsSection" class="totals-section"></div><div id="logisticsHiddenMessage" class="hidden-message">🔒 Click "SUBMIT" to record income 🔒</div><button class="btn btn-success submit-order-btn" id="submitLogisticsOrderBtn"><i class="fas fa-check-circle"></i> ✅ Submit Logistics Order</button></div></div></div>
+
+        <!-- COMPANY EXPENSES Tab -->
+        <div id="expenses-tab" class="tab-content">
+            <div class="business-card">
+                <div class="header"><h1><i class="fas fa-file-invoice-dollar"></i> 💸 COMPANY EXPENSES</h1></div>
+                <div style="padding:1.5rem;">
+                    <div class="panels-container">
+                        <div class="panel">
+                            <div class="panel-header"><h3>➕ Add Expense</h3></div>
+                            <div class="form-group">
+                                <select id="expenseCategorySelect"></select>
+                                <input type="number" id="expenseAmountInput" placeholder="💰 Amount">
+                                <input type="date" id="expenseDateInput">
+                                <button class="btn btn-success" id="addExpenseItemBtn"><i class="fas fa-plus"></i> ➕ Add Expense</button>
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-header"><h3>📋 Expense History</h3></div>
+                            <div id="expensesListContainer" class="entries-list"></div>
+                        </div>
+                    </div>
+                    <div class="totals-section" style="display:block;"><div class="total-row"><span>📊 Total Expenses</span><strong id="totalExpensesAmount">$0.00</strong></div></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sales Report -->
+        <div id="report-tab" class="tab-content"><div class="report-card"><div class="header"><h1><i class="fas fa-chart-bar"></i> 📊 Employee Sales Report</h1></div><div style="padding:1.5rem;"><div><input type="date" id="reportDateFrom"><input type="date" id="reportDateTo"><button id="applyReportFilter" class="btn btn-primary"><i class="fas fa-filter"></i> 🔍 Filter</button><button id="exportReportBtn" class="btn btn-success"><i class="fas fa-download"></i> 📥 Export</button></div><div id="employeeReportCards" class="employee-cards"></div><div class="totals-section" style="display:block;"><div>💰 Total Sales: <strong id="totalSalesAmount">$0</strong></div><div>📦 Total Orders: <strong id="totalOrdersCount">0</strong></div></div></div></div></div>
+
+        <!-- Product Report -->
+        <div id="productReport-tab" class="tab-content"><div class="report-card"><div class="header"><h1><i class="fas fa-boxes"></i> 📦 Product Sales Report</h1></div><div style="padding:1.5rem;"><div><input type="date" id="productReportFrom"><input type="date" id="productReportTo"><button id="applyProductFilter" class="btn btn-primary"><i class="fas fa-filter"></i> 🔍 Filter</button><button id="exportProductReportBtn" class="btn btn-success"><i class="fas fa-download"></i> 📥 Export</button></div><div id="productReportCards" class="product-cards"></div><div class="totals-section" style="display:block;"><div>📊 Total Units Sold: <strong id="totalUnitsSold">0</strong></div><div>💰 Total Revenue: <strong id="totalProductRevenue">$0</strong></div></div></div></div></div>
+
+        <!-- Finance Tab -->
+        <div id="finance-tab" class="tab-content"><div class="finance-card"><div class="header"><h1><i class="fas fa-chart-line"></i> 💰 Finance Dashboard</h1><div class="stats-grid"><div class="stat-card"><i class="fas fa-dollar-sign"></i><div><h4>💰 Total Income</h4><div id="totalIncomeDisplay">$0</div></div></div><div class="stat-card"><i class="fas fa-arrow-down"></i><div><h4>💸 Total Expense</h4><div id="totalExpenseDisplay">$0</div></div></div><div class="stat-card"><i class="fas fa-chart-pie"></i><div><h4>📈 Net Profit</h4><div id="netProfitDisplay">$0</div></div></div></div></div>
+            <div style="padding:1.5rem;"><div class="panels-container"><div class="panel"><div class="panel-header"><h3>➕ Add Income</h3></div><div class="form-group"><input id="incomeDesc" placeholder="📝 Description"><input id="incomeAmount" type="number" placeholder="💰 Amount"><button id="addIncomeBtn" class="btn btn-success"><i class="fas fa-plus"></i> ➕ Add</button></div><div class="panel-header"><h3>📋 Income History</h3></div><div id="incomeList" class="entries-list"></div></div><div class="panel"><div class="panel-header"><h3>➖ Add Expense</h3></div><div class="form-group"><input id="expenseDesc" placeholder="📝 Description"><input id="expenseAmount" type="number" placeholder="💰 Amount"><button id="addExpenseBtn" class="btn btn-danger"><i class="fas fa-minus"></i> ➖ Add</button></div><div class="panel-header"><h3>📋 Expense History</h3></div><div id="expenseList" class="entries-list"></div></div></div><button id="exportFinanceBtn" class="btn btn-success"><i class="fas fa-download"></i> 📥 Export CSV</button></div></div></div>
+
+        <!-- Boss Mode -->
+        <div id="admin-tab" class="tab-content"><div class="admin-card"><div class="header"><h1><i class="fas fa-crown"></i> 👑 Boss Mode</h1></div><div id="adminContent" style="padding:1.5rem;"></div></div></div>
+    </div>
+
+    <script>
+        // DATA MODELS
+        let incomes = [], expenses = [], companyExpenses = [];
+        let employees = ["Emily Chen", "Michael Okafor", "Sarah Jenkins", "David Kim", "Laura Mendes", "James Carter"];
+        let expenseCategories = ["🚚 FastTrack Logistics", "📦 Office Supplies", "🔧 Equipment", "💡 Utilities", "🛠️ Maintenance"];
+        let logisticsCompanies = ["FastTrack Logistics", "SpeedX Delivery", "City Cargo", "Prime Movers"];
+        let products = [
+            { id: "prod1", name: "Oil Change Service", price: 79.99, serviceChargePercent: 10 },
+            { id: "prod2", name: "Brake Pad Replacement", price: 199.50, serviceChargePercent: 12 },
+            { id: "prod3", name: "Engine Diagnostics", price: 149.99, serviceChargePercent: 8 },
+            { id: "prod4", name: "Tire Rotation & Balance", price: 49.99, serviceChargePercent: 5 },
+            { id: "prod5", name: "Battery Replacement", price: 189.00, serviceChargePercent: 10 },
+            { id: "prod6", name: "AC Service", price: 129.99, serviceChargePercent: 10 },
+            { id: "prod7", name: "Transmission Flush", price: 249.99, serviceChargePercent: 15 },
+            { id: "prod8", name: "Full Vehicle Inspection", price: 89.99, serviceChargePercent: 7 }
+        ];
+        let globalFallbackPercent = 10;
+        let isAdminUnlocked = false;
+        let nextRowId = 100;
+        let productRows = [], logisticsProductRows = [];
+        let nextProductId = 9;
+        let orderHistory = [];
+
+        function loadData() {
+            let saved = localStorage.getItem('pb_mechanic_suite_v8');
+            if(saved) {
+                let d = JSON.parse(saved);
+                incomes = d.incomes || [];
+                expenses = d.expenses || [];
+                companyExpenses = d.companyExpenses || [];
+                employees = d.employees || employees;
+                products = d.products || products;
+                expenseCategories = d.expenseCategories || expenseCategories;
+                logisticsCompanies = d.logisticsCompanies || logisticsCompanies;
+                globalFallbackPercent = d.globalFallbackPercent ?? 10;
+                orderHistory = d.orderHistory || [];
+            }
+        }
+        function saveData() { 
+            localStorage.setItem('pb_mechanic_suite_v8', JSON.stringify({ 
+                incomes, expenses, companyExpenses, employees, products, expenseCategories, 
+                logisticsCompanies, globalFallbackPercent, orderHistory 
+            })); 
+        }
+
+        function getProductServicePercent(productId) { 
+            let p = products.find(pr => pr.id === productId); 
+            return (p && p.serviceChargePercent !== undefined) ? p.serviceChargePercent : globalFallbackPercent; 
+        }
+
+        // ============ EXPENSE CATEGORY MANAGEMENT (EDITABLE IN BOSS MODE) ============
+        function addExpenseCategoryFromAdmin(newCategory) {
+            if(newCategory && !expenseCategories.includes(newCategory)) {
+                expenseCategories.push(newCategory);
+                saveData();
+                renderExpenseCategorySelect();
+                renderAdmin();
+                showToast(`✅ Added expense category: ${newCategory}`);
+                return true;
+            }
+            return false;
+        }
+
+        function editExpenseCategoryFromAdmin(index, newName) {
+            if(newName && newName.trim()) {
+                let oldName = expenseCategories[index];
+                expenseCategories[index] = newName.trim();
+                // Update all existing expenses with this category
+                companyExpenses.forEach(exp => {
+                    if(exp.category === oldName) exp.category = newName.trim();
+                });
+                expenses.forEach(exp => {
+                    if(exp.description === `Expense: ${oldName}`) exp.description = `Expense: ${newName.trim()}`;
+                });
+                saveData();
+                renderExpenseCategorySelect();
+                renderCompanyExpenses();
+                renderAdmin();
+                showToast(`✅ Category renamed to: ${newName}`);
+                return true;
+            }
+            return false;
+        }
+
+        function deleteExpenseCategoryFromAdmin(index) {
+            let categoryToDelete = expenseCategories[index];
+            if(confirm(`⚠️ Delete category "${categoryToDelete}"? This will NOT delete existing expenses with this category.`)) {
+                expenseCategories.splice(index, 1);
+                saveData();
+                renderExpenseCategorySelect();
+                renderAdmin();
+                showToast(`🗑️ Deleted category: ${categoryToDelete}`);
+                return true;
+            }
+            return false;
+        }
+
+        // ============ DASHBOARD FUNCTIONS ============
+        function renderDashboard() {
+            const today = new Date().toISOString().split('T')[0];
+            let todaySales = 0, todayOrdersCount = 0, employeeSales = new Map();
+            incomes.forEach(inc => {
+                if(inc.date === today) {
+                    todaySales += inc.amount;
+                    todayOrdersCount++;
+                    let match = inc.description.match(/Order from (.+?):/);
+                    if(match) {
+                        let emp = match[1];
+                        employeeSales.set(emp, (employeeSales.get(emp) || 0) + inc.amount);
+                    }
+                }
+            });
+            let topEmployee = "None", maxSales = 0;
+            employeeSales.forEach((sales, emp) => { if(sales > maxSales) { maxSales = sales; topEmployee = emp; } });
+            document.getElementById('todaySales').innerHTML = `$${todaySales.toFixed(2)}`;
+            document.getElementById('todayOrders').innerHTML = todayOrdersCount;
+            document.getElementById('topEmployee').innerHTML = topEmployee !== "None" ? `${topEmployee} ($${maxSales.toFixed(2)})` : "-";
+            let todayExpenses = expenses.filter(e => e.date === today).reduce((s, e) => s + e.amount, 0);
+            document.getElementById('todayExpenses').innerHTML = `$${todayExpenses.toFixed(2)}`;
+            let recent = [...incomes].reverse().slice(0,10);
+            document.getElementById('recentOrdersList').innerHTML = recent.map((inc, idx) => `
+                <div class="order-history-item" onclick="showReceipt(${idx})">
+                    <div><strong>🧾 ${inc.description.substring(0, 50)}${inc.description.length > 50 ? '...' : ''}</strong></div>
+                    <div>💰 $${inc.amount.toFixed(2)} | 📅 ${inc.date}</div>
+                </div>
+            `).join('') || '<div>No orders yet</div>';
+            let productSales = new Map();
+            incomes.forEach(inc => {
+                let match = inc.description.match(/:\s(.+?)(\s\(|\||$)/);
+                if(match) {
+                    let parts = match[1].split(', ');
+                    parts.forEach(part => {
+                        let qm = part.match(/(\d+)x (.+?)(\s\(|$)/);
+                        if(qm) {
+                            let qty = parseInt(qm[1]), name = qm[2];
+                            let p = products.find(p => p.name === name);
+                            let price = p ? p.price : 0;
+                            productSales.set(name, (productSales.get(name) || 0) + (price * qty));
+                        }
+                    });
+                }
+            });
+            let top3 = Array.from(productSales.entries()).sort((a,b) => b[1] - a[1]).slice(0,3);
+            document.getElementById('topProductsList').innerHTML = top3.map(([name, rev]) => `<div class="product-card"><strong>⭐ ${name}</strong><br>💰 Revenue: $${rev.toFixed(2)}</div>`).join('') || '<div>No sales yet</div>';
+        }
+
+        function showReceipt(index) {
+            let orders = [...incomes].reverse();
+            let order = orders[index];
+            let receiptHtml = `<div style="text-align:center;"><h3>🔧 PB MECHANIC 🔧</h3><p>PALETO BAY</p><p>Tel: 803 </p><hr><p><strong>Receipt #:</strong> ${order.id}</p><p><strong>Date:</strong> ${order.date}</p><p><strong>Description:</strong> ${order.description}</p><hr><h3>💰 TOTAL: $${order.amount.toFixed(2)}</h3><hr><p><em>Thank you for choosing PB MECHANIC!</em></p></div>`;
+            document.getElementById('receiptContent').innerHTML = receiptHtml;
+            document.getElementById('receiptModal').classList.add('active');
+        }
+        function closeReceiptModal() { document.getElementById('receiptModal').classList.remove('active'); }
+        function printReceipt() { let content = document.getElementById('receiptContent').innerHTML; let win = window.open('', '_blank'); win.document.write('<html><head><title>PB MECHANIC Receipt</title><style>body{font-family:monospace;padding:20px;}</style></head><body>' + content + '</body></html>'); win.print(); win.close(); }
+
+        // Employee Orders
+        function calculateEmployeeTotals() { let subtotal = 0, totalService = 0; productRows.forEach(row => { let p = products.find(pr => pr.id === row.productId); if(p) { let lineSub = p.price * row.quantity; subtotal += lineSub; totalService += lineSub * (getProductServicePercent(p.id) / 100); } }); return { subtotal, totalService, grand: subtotal + totalService }; }
+        function renderEmployeeOrders() {
+            let container = document.getElementById('productsContainer'); if(!container) return;
+            if(productRows.length === 0 && products.length) productRows.push({ rowId: nextRowId++, productId: products[0].id, quantity: 1 });
+            container.innerHTML = '';
+            productRows.forEach((row, idx) => { let p = products.find(pr => pr.id === row.productId); let servicePercent = p ? getProductServicePercent(p.id) : 0;
+                let div = document.createElement('div'); div.className = 'product-row';
+                div.innerHTML = `<div style="display:flex; justify-content:space-between;"><span><strong>📦 Item ${idx+1}</strong> <small>⚡ Service: ${servicePercent}%</small></span>${productRows.length>1?`<button class="remove-emp-row" data-id="${row.rowId}" style="background:none;border:none;cursor:pointer;">❌</button>`:''}</div>
+                <div class="product-fields"><div class="field"><label>🔧 Product</label><select class="emp-product-select" data-id="${row.rowId}">${products.map(p=>`<option value="${p.id}" ${row.productId===p.id?'selected':''}>${p.name} ($${p.price}) [${p.serviceChargePercent}% svc]</option>`).join('')}</select></div>
+                <div class="field"><label>🔢 Qty</label><input type="number" class="emp-product-qty" data-id="${row.rowId}" value="${row.quantity}" min="1"></div></div>`;
+                container.appendChild(div);
+            });
+            document.querySelectorAll('.emp-product-select').forEach(s => s.onchange = (e) => { let r = productRows.find(r => r.rowId == e.target.dataset.id); if(r) r.productId = e.target.value; renderEmployeeOrders(); });
+            document.querySelectorAll('.emp-product-qty').forEach(i => i.oninput = (e) => { let r = productRows.find(r => r.rowId == e.target.dataset.id); if(r) r.quantity = Math.max(1, parseInt(e.target.value) || 1); renderEmployeeOrders(); });
+            document.querySelectorAll('.remove-emp-row').forEach(b => b.onclick = (e) => { if(productRows.length>1) { productRows = productRows.filter(r => r.rowId != e.target.dataset.id); renderEmployeeOrders(); } });
+        }
+        function submitEmployeeOrder() {
+            let emp = document.getElementById('employeeSelect').value;
+            if(!emp || emp === "👤 – Choose employee –") { alert("❌ Select employee!"); return; }
+            let { subtotal, totalService, grand } = calculateEmployeeTotals();
+            if(productRows.length === 0 || subtotal === 0) { alert("❌ Add products!"); return; }
+            let itemsDetail = []; productRows.forEach(row => { let p = products.find(pr => pr.id === row.productId); if(p) itemsDetail.push(`${row.quantity}x ${p.name} (${getProductServicePercent(p.id)}% svc)`); });
+            let newOrder = { id: Date.now(), description: `Order from ${emp}: ${itemsDetail.join(', ')} | Service $${totalService.toFixed(2)}`, amount: grand, date: new Date().toISOString().split('T')[0] };
+            incomes.push(newOrder); orderHistory.unshift(newOrder); saveData();
+            document.getElementById('orderDetails').innerHTML = `<p><strong>👤 Employee:</strong> ${emp}</p><p><strong>📦 Items:</strong> ${itemsDetail.join(', ')}</p><p><strong>💰 Subtotal:</strong> $${subtotal.toFixed(2)}</p><p><strong>⚡ Service:</strong> $${totalService.toFixed(2)}</p>`;
+            document.getElementById('modalGrandTotal').innerHTML = `💰 GRAND TOTAL: $${grand.toFixed(2)} 💰`;
+            document.getElementById('orderModal').classList.add('active');
+            productRows = [{ rowId: nextRowId++, productId: products[0].id, quantity: 1 }]; renderEmployeeOrders(); renderFinance(); renderEmployeeReport(); renderProductReport(); renderDashboard();
+        }
+
+        // Logistics
+        function calculateLogisticsTotals() { return logisticsProductRows.reduce((sum, row) => { let p = products.find(pr => pr.id === row.productId); return sum + (p ? p.price * row.quantity : 0); }, 0); }
+        function renderLogisticsOrders() {
+            let container = document.getElementById('logisticsProductsContainer'); if(!container) return;
+            if(logisticsProductRows.length === 0 && products.length) logisticsProductRows.push({ rowId: nextRowId++, productId: products[0].id, quantity: 1 });
+            container.innerHTML = '';
+            logisticsProductRows.forEach((row, idx) => { let div = document.createElement('div'); div.className = 'product-row';
+                div.innerHTML = `<div style="display:flex; justify-content:space-between;"><span><strong>📦 Item ${idx+1}</strong></span>${logisticsProductRows.length>1?`<button class="remove-log-row" data-id="${row.rowId}" style="background:none;border:none;cursor:pointer;">❌</button>`:''}</div>
+                <div class="product-fields"><div class="field"><label>🚚 Product</label><select class="log-product-select" data-id="${row.rowId}">${products.map(p=>`<option value="${p.id}" ${row.productId===p.id?'selected':''}>${p.name} ($${p.price})</option>`).join('')}</select></div>
+                <div class="field"><label>🔢 Qty</label><input type="number" class="log-product-qty" data-id="${row.rowId}" value="${row.quantity}" min="1"></div></div>`;
+                container.appendChild(div);
+            });
+            document.querySelectorAll('.log-product-select').forEach(s => s.onchange = (e) => { let r = logisticsProductRows.find(r => r.rowId == e.target.dataset.id); if(r) r.productId = e.target.value; renderLogisticsOrders(); });
+            document.querySelectorAll('.log-product-qty').forEach(i => i.oninput = (e) => { let r = logisticsProductRows.find(r => r.rowId == e.target.dataset.id); if(r) r.quantity = Math.max(1, parseInt(e.target.value) || 1); renderLogisticsOrders(); });
+            document.querySelectorAll('.remove-log-row').forEach(b => b.onclick = (e) => { if(logisticsProductRows.length>1) { logisticsProductRows = logisticsProductRows.filter(r => r.rowId != e.target.dataset.id); renderLogisticsOrders(); } });
+        }
+        function submitLogisticsOrder() {
+            let company = document.getElementById('logisticsCompanyOrderSelect').value;
+            if(!company || company === "🏢 – Select Logistics Company –") { alert("❌ Select company"); return; }
+            let subtotal = calculateLogisticsTotals(); if(subtotal===0) { alert("❌ Add products"); return; }
+            let items = logisticsProductRows.map(row=>{ let p=products.find(p=>p.id===row.productId); return `${row.quantity}x ${p.name}`; }).join(', ');
+            let newOrder = { id: Date.now(), description: `Logistics Order - ${company}: ${items}`, amount: subtotal, date: new Date().toISOString().split('T')[0] };
+            incomes.push(newOrder); orderHistory.unshift(newOrder); saveData();
+            document.getElementById('orderDetails').innerHTML = `<p><strong>🏢 Company:</strong> ${company}</p><p><strong>📦 Items:</strong> ${items}</p>`;
+            document.getElementById('modalGrandTotal').innerHTML = `💰 TOTAL: $${subtotal.toFixed(2)} 💰`;
+            document.getElementById('orderModal').classList.add('active');
+            logisticsProductRows = [{ rowId: nextRowId++, productId: products[0].id, quantity: 1 }]; renderLogisticsOrders(); renderFinance(); renderEmployeeReport(); renderProductReport(); renderDashboard();
+        }
+
+        // Finance & Reports
+        function renderFinance() { let totalInc = incomes.reduce((s,i)=>s+i.amount,0); let totalExp = expenses.reduce((s,e)=>s+e.amount,0); document.getElementById('totalIncomeDisplay').innerHTML = `$${totalInc.toFixed(2)}`; document.getElementById('totalExpenseDisplay').innerHTML = `$${totalExp.toFixed(2)}`; let net = totalInc - totalExp; let netSpan = document.getElementById('netProfitDisplay'); netSpan.innerHTML = `$${net.toFixed(2)}`; netSpan.style.color = net >= 0 ? '#10b981' : '#ef4444'; document.getElementById('incomeList').innerHTML = incomes.slice().reverse().slice(0,15).map(i=>`<div class="entry-item"><div><strong>💰 ${i.description}</strong><br><small>📅 ${i.date}</small></div><div>$${i.amount.toFixed(2)}<button onclick="deleteIncome(${i.id})" style="background:none;color:#ef4444;"><i class="fas fa-trash"></i></button></div></div>`).join('') || '<div>📭 No incomes</div>'; document.getElementById('expenseList').innerHTML = expenses.slice().reverse().slice(0,15).map(e=>`<div class="entry-item"><div><strong>💸 ${e.description}</strong><br><small>📅 ${e.date}</small></div><div>$${e.amount.toFixed(2)}<button onclick="deleteExpense(${e.id})" style="background:none;color:#ef4444;"><i class="fas fa-trash"></i></button></div></div>`).join('') || '<div>📭 No expenses</div>'; }
+        function renderEmployeeReport() { let from=document.getElementById('reportDateFrom').value,to=document.getElementById('reportDateTo').value; let map=new Map(); incomes.forEach(inc=>{ if(inc.description.includes('Order from')){ let m=inc.description.match(/Order from (.+?):/); if(m){ let name=m[1]; if(from&&inc.date<from)return; if(to&&inc.date>to)return; if(!map.has(name)) map.set(name,{name,total:0,count:0}); let d=map.get(name); d.total+=inc.amount; d.count++; } } }); let sorted=Array.from(map.values()).sort((a,b)=>b.total-a.total); sorted.forEach((e,i)=>e.rank=i+1); document.getElementById('employeeReportCards').innerHTML=sorted.map(e=>`<div class="emp-card"><div><strong>👤 ${e.name}</strong><div class="rank-badge">🏆 Rank #${e.rank}</div></div><div>💰 Sales: $${e.total.toFixed(2)}<br>📦 Orders: ${e.count}</div></div>`).join('')||'<div>📭 No data</div>'; let totalSales=sorted.reduce((s,e)=>s+e.total,0); let totalOrders=sorted.reduce((s,e)=>s+e.count,0); document.getElementById('totalSalesAmount').innerHTML=`$${totalSales.toFixed(2)}`; document.getElementById('totalOrdersCount').innerHTML=totalOrders; }
+        function renderProductReport() { let from=document.getElementById('productReportFrom').value,to=document.getElementById('productReportTo').value; let productMap=new Map(); incomes.forEach(inc=>{ if(inc.description.includes('x')){ if(from&&inc.date<from)return; if(to&&inc.date>to)return; let match=inc.description.match(/:\s(.+?)(\s\(|\||$)/); if(match){ match[1].split(', ').forEach(part=>{ let qm=part.match(/(\d+)x (.+?)(\s\(|$)/); if(qm){ let q=parseInt(qm[1]),name=qm[2]; let p=products.find(p=>p.name===name); let price=p?p.price:0; if(!productMap.has(name)) productMap.set(name,{name,qty:0,revenue:0}); let d=productMap.get(name); d.qty+=q; d.revenue+=price*q; } }); } } }); let sorted=Array.from(productMap.values()).sort((a,b)=>b.revenue-a.revenue); document.getElementById('productReportCards').innerHTML=sorted.map(p=>`<div class="product-card"><strong>🔧 ${p.name}</strong><br>📊 Qty: ${p.qty}<br>💰 Revenue: $${p.revenue.toFixed(2)}</div>`).join('')||'<div>📭 No sales</div>'; let totalUnits=sorted.reduce((s,p)=>s+p.qty,0); let totalRev=sorted.reduce((s,p)=>s+p.revenue,0); document.getElementById('totalUnitsSold').innerHTML=totalUnits; document.getElementById('totalProductRevenue').innerHTML=`$${totalRev.toFixed(2)}`; }
+        window.deleteIncome = (id) => { incomes = incomes.filter(i=>i.id!==id); saveData(); renderFinance(); renderEmployeeReport(); renderProductReport(); renderDashboard(); };
+        window.deleteExpense = (id) => { expenses = expenses.filter(e=>e.id!==id); saveData(); renderFinance(); renderDashboard(); };
+        
+        function addCompanyExpense() { let cat=document.getElementById('expenseCategorySelect').value, amt=parseFloat(document.getElementById('expenseAmountInput').value), date=document.getElementById('expenseDateInput').value||new Date().toISOString().split('T')[0]; if(!cat||isNaN(amt)||amt<=0) return; let id=Date.now(); companyExpenses.push({id,category:cat,amount:amt,date}); expenses.push({id,description:`Expense: ${cat}`,amount:amt,date}); saveData(); renderCompanyExpenses(); renderFinance(); renderDashboard(); document.getElementById('expenseAmountInput').value=''; showToast(`✅ Added $${amt} expense`); }
+        function renderCompanyExpenses() { let total=companyExpenses.reduce((s,e)=>s+e.amount,0); document.getElementById('totalExpensesAmount').innerHTML=`$${total.toFixed(2)}`; let div=document.getElementById('expensesListContainer'); if(div) div.innerHTML=companyExpenses.slice().reverse().map(e=>`<div class="expense-item"><div><strong>💸 ${e.category}</strong><br><small>📅 ${e.date}</small></div><div>$${e.amount.toFixed(2)}<button onclick="deleteCompanyExpense(${e.id})" style="background:none;color:#ef4444;"><i class="fas fa-trash"></i></button></div></div>`).join('')||'<div>📭 No expenses</div>'; }
+        window.deleteCompanyExpense = (id) => { let e=companyExpenses.find(x=>x.id===id); if(e){ companyExpenses=companyExpenses.filter(x=>x.id!==id); expenses=expenses.filter(x=>!(x.description===`Expense: ${e.category}` && x.amount===e.amount && x.date===e.date)); saveData(); renderCompanyExpenses(); renderFinance(); renderDashboard(); showToast('🗑️ Expense deleted'); } };
+        
+        function addIncome() { let d=document.getElementById('incomeDesc').value, a=parseFloat(document.getElementById('incomeAmount').value); if(d && a>0){ incomes.push({id:Date.now(), description:d, amount:a, date:new Date().toISOString().split('T')[0]}); saveData(); renderFinance(); renderDashboard(); document.getElementById('incomeDesc').value=''; document.getElementById('incomeAmount').value=''; showToast(`✅ Added $${a} income`); } }
+        function addExpense() { let d=document.getElementById('expenseDesc').value, a=parseFloat(document.getElementById('expenseAmount').value); if(d && a>0){ expenses.push({id:Date.now(), description:d, amount:a, date:new Date().toISOString().split('T')[0]}); saveData(); renderFinance(); renderDashboard(); document.getElementById('expenseDesc').value=''; document.getElementById('expenseAmount').value=''; showToast(`✅ Added $${a} expense`); } }
+        function exportFinanceCSV() { let rows=[['Type','Description','Amount','Date']]; incomes.forEach(i=>rows.push(['Income',i.description,i.amount,i.date])); expenses.forEach(e=>rows.push(['Expense',e.description,e.amount,e.date])); downloadCSV(rows,'finance.csv'); }
+        function downloadCSV(rows,fn) { let csv=rows.map(r=>r.join(',')).join('\n'); let a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'})); a.download=fn; a.click(); URL.revokeObjectURL(a.href); }
+        function showToast(msg) { let t=document.createElement('div'); t.style.cssText='position:fixed;bottom:20px;right:20px;background:#333;color:white;padding:8px 16px;border-radius:20px;z-index:10000'; t.innerHTML=`✅ ${msg}`; document.body.appendChild(t); setTimeout(()=>t.remove(),2500); }
+        
+        function renderEmployeeSelect() { let s=document.getElementById('employeeSelect'); if(s){ s.innerHTML='<option disabled selected>👤 – Choose employee –</option>'; employees.forEach(e=>s.innerHTML+=`<option>👤 ${e}</option>`); } }
+        function renderLogisticsCompanySelect() { let s=document.getElementById('logisticsCompanyOrderSelect'); if(s){ s.innerHTML='<option disabled selected>🏢 – Select Logistics Company –</option>'; logisticsCompanies.forEach(c=>s.innerHTML+=`<option>🚚 ${c}</option>`); } }
+        function renderExpenseCategorySelect() { let s=document.getElementById('expenseCategorySelect'); if(s){ s.innerHTML='<option disabled selected>🏷️ – Select Category –</option>'; expenseCategories.forEach(c=>s.innerHTML+=`<option>💸 ${c}</option>`); } }
+        
+        // BOSS MODE - NOW WITH EXPENSE CATEGORY EDITING
+        function renderAdmin() { 
+            if(!isAdminUnlocked) { document.getElementById('adminContent').innerHTML = `<div style="text-align:center;padding:2rem;"><i class="fas fa-lock" style="font-size:3rem;"></i><h3>🔒 Locked</h3><button class="btn btn-primary" onclick="showPasswordModal()">🔓 Unlock</button></div>`; return; } 
+            document.getElementById('adminContent').innerHTML = `
+                <div class="admin-section"><h3>👥 Employees</h3><div id="empListAdmin"></div><div><input id="newEmpName" placeholder="📝 Name"><button id="addEmpBtn" class="btn btn-success">➕ Add</button></div></div>
+                <div class="admin-section"><h3>🚚 Logistics Companies</h3><div id="logisticsCompaniesAdmin"></div><div><input id="newLogCompany" placeholder="📝 Company"><button id="addLogCompBtn" class="btn btn-success">➕ Add</button></div></div>
+                <div class="admin-section"><h3>🏷️ EXPENSE CATEGORIES (Editable)</h3><div id="expenseCategoriesAdmin"></div><div><input id="newExpenseCat" placeholder="📝 New Category"><button id="addExpenseCatBtn" class="btn btn-success">➕ Add Category</button></div><p style="font-size:0.7rem; margin-top:0.5rem;">💡 Edit or delete categories - existing expenses will keep their category name</p></div>
+                <div class="admin-section"><h3>🔧 Products & Service %</h3><div id="prodServiceListAdmin"></div><div><input id="newProdName" placeholder="📦 Product"><input id="newProdPrice" placeholder="💰 Price"><input id="newProdService" placeholder="⚡ Service %" value="10"><button id="addProdBtn" class="btn btn-success">➕ Add</button></div></div>
+                <div><button id="resetAllBtn" class="btn btn-danger">⚠️ Reset ALL</button><button id="lockAdminBtn" class="btn btn-secondary">🔒 Lock</button></div>
+            `;
+            // Employees list
+            document.getElementById('empListAdmin').innerHTML = employees.map((e,i)=>`<div class="admin-item"><span>👤 ${e}</span><div><button onclick="editEmployee(${i})">✏️ Edit</button><button onclick="deleteEmployee(${i})">❌ Del</button></div></div>`).join('');
+            // Logistics companies list
+            document.getElementById('logisticsCompaniesAdmin').innerHTML = logisticsCompanies.map((c,i)=>`<div class="admin-item"><span>🚚 ${c}</span><div><button onclick="editLogisticsCompany(${i})">✏️ Edit</button><button onclick="deleteLogisticsCompany(${i})">❌ Del</button></div></div>`).join('');
+            // EXPENSE CATEGORIES LIST - EDITABLE
+            document.getElementById('expenseCategoriesAdmin').innerHTML = expenseCategories.map((c,i)=>`<div class="admin-item"><span>🏷️ ${c}</span><div><button onclick="editExpenseCategory(${i})">✏️ Edit</button><button onclick="deleteExpenseCategory(${i})">❌ Del</button></div></div>`).join('');
+            // Products list
+            document.getElementById('prodServiceListAdmin').innerHTML = products.map((p,i)=>`<div class="admin-item"><div><strong>🔧 ${p.name}</strong> - 💰 $${p.price} </div><div><input type="number" id="svc_${p.id}" value="${p.serviceChargePercent}" style="width:70px;">% <button onclick="updateProductService('${p.id}', ${i})">✅ Set</button> <button onclick="editProductPrice(${i})">✏️ $</button> <button onclick="deleteProduct(${i})">❌ Del</button></div></div>`).join('');
+            
+            // Event listeners
+            document.getElementById('addEmpBtn').onclick = () => { let n=document.getElementById('newEmpName').value.trim(); if(n){ employees.push(n); saveData(); renderAdmin(); renderEmployeeSelect(); showToast(`✅ Added employee: ${n}`); } };
+            document.getElementById('addLogCompBtn').onclick = () => { let n=document.getElementById('newLogCompany').value.trim(); if(n){ logisticsCompanies.push(n); saveData(); renderAdmin(); renderLogisticsCompanySelect(); showToast(`✅ Added logistics: ${n}`); } };
+            document.getElementById('addExpenseCatBtn').onclick = () => { let n=document.getElementById('newExpenseCat').value.trim(); if(n){ addExpenseCategoryFromAdmin(n); document.getElementById('newExpenseCat').value=''; } };
+            document.getElementById('addProdBtn').onclick = () => { let n=document.getElementById('newProdName').value.trim(); let p=parseFloat(document.getElementById('newProdPrice').value); let svc=parseFloat(document.getElementById('newProdService').value); if(n && !isNaN(p) && p>0 && !isNaN(svc)){ products.push({ id:`prod${nextProductId++}`, name:n, price:p, serviceChargePercent: svc }); saveData(); renderAdmin(); renderEmployeeOrders(); renderLogisticsOrders(); showToast(`✅ Added product: ${n}`); } };
+            document.getElementById('resetAllBtn').onclick = () => { if(confirm('⚠️ Reset everything? This cannot be undone!')){ localStorage.clear(); location.reload(); } };
+            document.getElementById('lockAdminBtn').onclick = () => { isAdminUnlocked=false; renderAdmin(); };
+        }
+        
+        // Admin CRUD operations
+        window.editEmployee = (i) => { let n=prompt('✏️ Edit name:', employees[i]); if(n){ employees[i]=n; saveData(); renderAdmin(); renderEmployeeSelect(); } };
+        window.deleteEmployee = (i) => { if(confirm('❌ Delete employee?')){ employees.splice(i,1); saveData(); renderAdmin(); renderEmployeeSelect(); } };
+        window.editLogisticsCompany = (i) => { let n=prompt('✏️ Edit company:', logisticsCompanies[i]); if(n){ logisticsCompanies[i]=n; saveData(); renderAdmin(); renderLogisticsCompanySelect(); } };
+        window.deleteLogisticsCompany = (i) => { if(confirm('❌ Delete company?')){ logisticsCompanies.splice(i,1); saveData(); renderAdmin(); renderLogisticsCompanySelect(); } };
+        window.editExpenseCategory = (i) => { let n=prompt('✏️ Edit category name:', expenseCategories[i]); if(n){ editExpenseCategoryFromAdmin(i, n); } };
+        window.deleteExpenseCategory = (i) => { deleteExpenseCategoryFromAdmin(i); };
+        window.updateProductService = (prodId, idx) => { let val=parseFloat(document.getElementById(`svc_${prodId}`).value); if(!isNaN(val)){ products[idx].serviceChargePercent=val; saveData(); renderAdmin(); renderEmployeeOrders(); showToast(`✅ Updated service charge to ${val}%`); } };
+        window.editProductPrice = (i) => { let np=parseFloat(prompt('💰 New price:', products[i].price)); if(!isNaN(np) && np>0){ products[i].price=np; saveData(); renderAdmin(); renderEmployeeOrders(); renderLogisticsOrders(); } };
+        window.deleteProduct = (i) => { if(confirm('❌ Delete product?')){ products.splice(i,1); saveData(); renderAdmin(); renderEmployeeOrders(); renderLogisticsOrders(); } };
+        
+        function showPasswordModal() { document.getElementById('passwordModal').classList.add('active'); document.getElementById('bossPassword').value=''; document.getElementById('passwordError').style.display='none'; }
+        function closePasswordModal() { document.getElementById('passwordModal').classList.remove('active'); }
+        function verifyPassword() { if(document.getElementById('bossPassword').value === "daddy's home") { isAdminUnlocked=true; closePasswordModal(); renderAdmin(); showToast('👑 Boss Mode Unlocked!'); } else { document.getElementById('passwordError').style.display='block'; } }
+        function closeOrderModal() { document.getElementById('orderModal').classList.remove('active'); }
+
+        function initTabs() {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    let tabId = btn.dataset.tab;
+                    if(tabId === 'admin' && !isAdminUnlocked) { showPasswordModal(); return; }
+                    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                    if(tabId === 'dashboard') renderDashboard();
+                    if(tabId === 'orders') renderEmployeeOrders();
+                    if(tabId === 'logisticsOrder') { renderLogisticsOrders(); renderLogisticsCompanySelect(); }
+                    if(tabId === 'expenses') { renderCompanyExpenses(); renderExpenseCategorySelect(); }
+                    if(tabId === 'report') renderEmployeeReport();
+                    if(tabId === 'productReport') renderProductReport();
+                    if(tabId === 'finance') renderFinance();
+                    if(tabId === 'admin') renderAdmin();
+                });
+            });
+        }
+
+        // Dark Mode
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        darkModeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+            const icon = darkModeToggle.querySelector('i');
+            const span = darkModeToggle.querySelector('span');
+            if(document.body.classList.contains('dark')) {
+                icon.className = 'fas fa-sun';
+                span.textContent = ' Light Mode';
+            } else {
+                icon.className = 'fas fa-moon';
+                span.textContent = ' Dark Mode';
+            }
+        });
+
+        function init() {
+            loadData();
+            renderEmployeeSelect(); renderLogisticsCompanySelect(); renderExpenseCategorySelect();
+            renderEmployeeOrders(); renderLogisticsOrders(); renderFinance(); renderCompanyExpenses(); renderEmployeeReport(); renderProductReport(); renderAdmin(); renderDashboard();
+            document.getElementById('addIncomeBtn')?.addEventListener('click', addIncome);
+            document.getElementById('addExpenseBtn')?.addEventListener('click', addExpense);
+            document.getElementById('addExpenseItemBtn')?.addEventListener('click', addCompanyExpense);
+            document.getElementById('exportFinanceBtn')?.addEventListener('click', exportFinanceCSV);
+            document.getElementById('addProductBtn')?.addEventListener('click', () => { productRows.push({ rowId: nextRowId++, productId: products[0].id, quantity: 1 }); renderEmployeeOrders(); });
+            document.getElementById('submitOrderBtn')?.addEventListener('click', submitEmployeeOrder);
+            document.getElementById('addLogisticsProductBtn')?.addEventListener('click', () => { logisticsProductRows.push({ rowId: nextRowId++, productId: products[0].id, quantity: 1 }); renderLogisticsOrders(); });
+            document.getElementById('submitLogisticsOrderBtn')?.addEventListener('click', submitLogisticsOrder);
+            document.getElementById('applyReportFilter')?.addEventListener('click', renderEmployeeReport);
+            document.getElementById('applyProductFilter')?.addEventListener('click', renderProductReport);
+            document.getElementById('exportReportBtn')?.addEventListener('click', ()=>{ let rows=[['Date','Employee','Desc','Amount']]; incomes.forEach(i=>{ if(i.description.includes('Order from')){ let m=i.description.match(/Order from (.+?):/); if(m) rows.push([i.date, m[1], i.description, i.amount]); } }); downloadCSV(rows,'sales_report.csv'); });
+            document.getElementById('exportProductReportBtn')?.addEventListener('click', ()=>{ let rows=[['Product','Quantity Sold','Revenue']]; let pmap=new Map(); incomes.forEach(inc=>{ if(inc.description.includes('x')){ let m=inc.description.match(/:\s(.+?)(\s\(|\||$)/); if(m){ m[1].split(', ').forEach(part=>{ let qm=part.match(/(\d+)x (.+?)(\s\(|$)/); if(qm){ let q=parseInt(qm[1]),n=qm[2]; let p=products.find(p=>p.name===n); let price=p?p.price:0; if(!pmap.has(n)) pmap.set(n,{qty:0,rev:0}); let d=pmap.get(n); d.qty+=q; d.rev+=price*q; } }); } } }); pmap.forEach((v,k)=>rows.push([k,v.qty,v.rev.toFixed(2)])); downloadCSV(rows,'product_report.csv'); });
+            document.getElementById('exportOrderBtn')?.addEventListener('click', ()=>{ let rows=[['Product','Qty','Price','Service%','Total']]; productRows.forEach(r=>{ let p=products.find(p=>p.id===r.productId); if(p) rows.push([p.name, r.quantity, p.price, getProductServicePercent(p.id), (p.price*r.quantity).toFixed(2)]); }); downloadCSV(rows,'employee_order.csv'); });
+            document.getElementById('exportLogisticsOrderBtn')?.addEventListener('click', ()=>{ let rows=[['Product','Qty','Price','Total']]; logisticsProductRows.forEach(r=>{ let p=products.find(p=>p.id===r.productId); if(p) rows.push([p.name, r.quantity, p.price, (p.price*r.quantity).toFixed(2)]); }); downloadCSV(rows,'logistics_order.csv'); });
+            initTabs();
+        }
+        init();
+    </script>
+</body>
+</html>
